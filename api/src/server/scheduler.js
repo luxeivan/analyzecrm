@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { getServiceState, setServiceState } from '../etl/load.js';
+import { getServiceState, parseServiceState, setServiceState } from '../etl/load.js';
 import { getSyncStatus, startSync } from './sync.js';
 
 const ACTIVE = ['running', 'pausing', 'paused', 'stopping'];
@@ -80,12 +80,14 @@ export function startScheduler(log = console.log) {
         await runScript('../etl/embed.js');
       }
 
-      const last = await getServiceState('reconcile');
-      const stale = !last || Date.now() - new Date(last).getTime() > reconcileDays * 86_400_000;
+      const lastReconcile = parseServiceState(await getServiceState('reconcile'));
+      const lastAt = lastReconcile?.at ?? lastReconcile?.finishedAt ?? null;
+      const stale = !lastAt || Date.now() - new Date(lastAt).getTime() > reconcileDays * 86_400_000;
       if (stale) {
         log(`[scheduler] сверка удалённых (раз в ${reconcileDays} дн.)`);
         await runScript('../etl/reconcile.js');
-        await setServiceState('reconcile', new Date().toISOString());
+        // в service_state пишем валидный JSON: /api/admin/overview его парсит
+        await setServiceState('reconcile', JSON.stringify({ at: new Date().toISOString() }));
       }
     } catch (error) {
       log('[scheduler] ошибка:', error.message);

@@ -236,7 +236,7 @@ export default function AdminPage() {
               <Descriptions.Item label="Размер базы">{formatBytes(data.postgres.sizeBytes)}</Descriptions.Item>
               <Descriptions.Item label="Удалённые записи (аудит)">{fmtNumber(data.deletedRecords)}</Descriptions.Item>
               <Descriptions.Item label="Последняя сверка">
-                {data.lastReconcile?.finishedAt ? formatDateTime(data.lastReconcile.finishedAt) : '—'}
+                {data.lastReconcile?.finishedAt || data.lastReconcile?.at ? formatDateTime(data.lastReconcile.finishedAt ?? data.lastReconcile.at!) : '—'}
               </Descriptions.Item>
               <Descriptions.Item label="Векторы">
                 {data.embed ? (

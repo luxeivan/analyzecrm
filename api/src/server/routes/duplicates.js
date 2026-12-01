@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { Router } from 'express';
 import { query } from '../../db.js';
-import { getServiceState } from '../../etl/load.js';
+import { getServiceState, parseServiceState } from '../../etl/load.js';
 import { getMeta, decodeStatus } from '../crm.js';
 import { requireAdmin } from '../../auth.js';
 
@@ -31,7 +31,7 @@ const listValues = (value) => {
 
 async function stateSummary() {
   const raw = await getServiceState('duplicates');
-  return raw ? JSON.parse(raw) : null;
+  return parseServiceState(raw);
 }
 
 /** GET /api/duplicates/summary — сколько пар по каждой сущности и покрытие векторами. */

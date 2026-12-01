@@ -109,6 +109,18 @@ export async function getServiceState(key) {
   return rows[0]?.value ?? null;
 }
 
+/** JSON из service_state; битое или старое значение не должно ронять API. */
+export function parseServiceState(value) {
+  if (value == null) return null;
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === 'object' ? parsed : { at: parsed };
+  } catch {
+    // старый формат: голая ISO-дата вместо JSON
+    return { at: String(value) };
+  }
+}
+
 export async function setServiceState(key, value) {
   await withTransaction(async (client) => {
     await client.query(

@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { Router } from 'express';
 import { config } from '../../config.js';
 import { query } from '../../db.js';
-import { getServiceState } from '../../etl/load.js';
+import { getServiceState, parseServiceState } from '../../etl/load.js';
 import { getSyncStatus } from '../sync.js';
 
 export const adminRouter = Router();
@@ -53,8 +53,8 @@ adminRouter.get('/admin/overview', async (_req, res, next) => {
       tables: tables.rows,
       vectorIndexes: indexes.rows,
       deletedRecords: deleted.rows[0].count,
-      embed: embedState ? JSON.parse(embedState) : null,
-      lastReconcile: reconcileState ? JSON.parse(reconcileState) : null,
+      embed: parseServiceState(embedState),
+      lastReconcile: parseServiceState(reconcileState),
       sync: getSyncStatus(),
       settings: {
         sleepMs: config.sleepMs,
@@ -81,7 +81,7 @@ adminRouter.post('/admin/actions/:name', async (req, res, next) => {
 
     if (name === 'embed') {
       const state = await getServiceState('embed');
-      const parsed = state ? JSON.parse(state) : null;
+      const parsed = parseServiceState(state);
       const running =
         parsed && !parsed.finishedAt && parsed.updatedAt
           ? Date.now() - new Date(parsed.updatedAt).getTime() < 120_000

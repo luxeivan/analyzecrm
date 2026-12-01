@@ -293,7 +293,7 @@ export interface AdminOverview {
   vectorIndexes: { table: string; index: string }[];
   deletedRecords: number;
   embed: EmbedStatus | null;
-  lastReconcile: { finishedAt?: string; deleted?: number; error?: string | null } | null;
+  lastReconcile: { at?: string; finishedAt?: string; deleted?: number; error?: string | null } | null;
   sync: SyncStatus;
   settings: {
     sleepMs: number;
